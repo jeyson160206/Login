@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+// ...existing code...
+import { useRef, useState } from 'react';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -15,6 +16,18 @@ export default function UpdatePasswordForm({ className = '' }) {
         password: '',
         password_confirmation: '',
     });
+
+    const [showPassword, setShowPassword] = useState(false);
+    const [strength, setStrength] = useState(0);
+
+    const calculateStrength = (pwd) => {
+        let score = 0;
+        if (pwd.length >= 8) score += 1;
+        if (/[A-Z]/.test(pwd)) score += 1;
+        if (/[0-9]/.test(pwd)) score += 1;
+        if (/[^A-Za-z0-9]/.test(pwd)) score += 1;
+        setStrength(score);
+    };
 
     const updatePassword = (e) => {
         e.preventDefault();
@@ -37,18 +50,15 @@ export default function UpdatePasswordForm({ className = '' }) {
     };
 
     return (
-        <section className={className}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">Update Password</h2>
-
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                    Ensure your account is using a long, random password to stay secure.
-                </p>
+        <section className={`${className} bg-white dark:bg-slate-800 rounded-lg shadow-sm p-6`}>
+            <header className="mb-4">
+                <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Actualizar contraseña</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-300">Asegura tu cuenta con una contraseña larga y única.</p>
             </header>
 
-            <form onSubmit={updatePassword} className="mt-6 space-y-6">
+            <form onSubmit={updatePassword} className="space-y-4">
                 <div>
-                    <InputLabel htmlFor="current_password" value="Current Password" />
+                    <InputLabel htmlFor="current_password" value="Contraseña actual" />
 
                     <TextInput
                         id="current_password"
@@ -64,29 +74,53 @@ export default function UpdatePasswordForm({ className = '' }) {
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="password" value="New Password" />
+                    <div className="flex items-center justify-between">
+                        <InputLabel htmlFor="password" value="Nueva contraseña" />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword((s) => !s)}
+                            className="text-sm text-slate-500 hover:text-slate-700"
+                        >
+                            {showPassword ? 'Ocultar' : 'Mostrar'}
+                        </button>
+                    </div>
 
                     <TextInput
                         id="password"
                         ref={passwordInput}
                         value={data.password}
-                        onChange={(e) => setData('password', e.target.value)}
-                        type="password"
+                        onChange={(e) => {
+                            setData('password', e.target.value);
+                            calculateStrength(e.target.value);
+                        }}
+                        type={showPassword ? 'text' : 'password'}
                         className="mt-1 block w-full"
                         autoComplete="new-password"
                     />
+
+                    <div className="mt-2 flex items-center gap-2">
+                        <div className="w-36 h-2 bg-slate-100 rounded overflow-hidden">
+                            <div
+                                className={`h-full rounded bg-gradient-to-r ${strength >= 3 ? 'from-green-400 to-green-600' : strength === 2 ? 'from-yellow-300 to-amber-400' : 'from-rose-300 to-rose-500'}`}
+                                style={{ width: `${(strength / 4) * 100}%` }}
+                            />
+                        </div>
+                        <span className="text-sm text-slate-500">
+                            {strength >= 3 ? 'Fuerte' : strength === 2 ? 'Media' : 'Débil'}
+                        </span>
+                    </div>
 
                     <InputError message={errors.password} className="mt-2" />
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="password_confirmation" value="Confirm Password" />
+                    <InputLabel htmlFor="password_confirmation" value="Confirmar contraseña" />
 
                     <TextInput
                         id="password_confirmation"
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
                         className="mt-1 block w-full"
                         autoComplete="new-password"
                     />
@@ -95,16 +129,17 @@ export default function UpdatePasswordForm({ className = '' }) {
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
+                    <PrimaryButton disabled={processing}>{processing ? 'Guardando...' : 'Guardar'}</PrimaryButton>
 
                     <Transition
                         show={recentlySuccessful}
-                        enter="transition ease-in-out"
-                        enterFrom="opacity-0"
-                        leave="transition ease-in-out"
+                        enter="transition duration-300"
+                        enterFrom="opacity-0 translate-y-1"
+                        enterTo="opacity-100 translate-y-0"
+                        leave="transition duration-150"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-gray-600 dark:text-gray-400">Saved.</p>
+                        <p className="text-sm text-green-600">Guardado.</p>
                     </Transition>
                 </div>
             </form>

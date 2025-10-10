@@ -32,6 +32,15 @@ export default function Authenticated({ user, header, children }) {
                                 <NavLink href={route('dashboard')} active={route().current('dashboard')}>
                                     Dashboard
                                 </NavLink>
+                                <NavLink href={route('contabilidad.reportes')} active={route().current('contabilidad.reportes')}>
+                                    Contabilidad y Reportes
+                                </NavLink>
+                                <NavLink href={route('reparaciones-contables.index')} active={route().current('reparaciones-contables.*')}>
+                                    Reparaciones Contables
+                                </NavLink>
+                                <NavLink href={route('asientos.index')} active={route().current('asientos.*')}>
+                                    Asientos
+                                </NavLink>
                             </div>
                         </div>
 
@@ -103,7 +112,16 @@ export default function Authenticated({ user, header, children }) {
                 <div className={(showingNavigationDropdown ? 'block' : 'hidden') + ' sm:hidden'}>
                     <div className="pt-2 pb-3 space-y-1">
                         <ResponsiveNavLink href={route('dashboard')} active={route().current('dashboard')}>
-                            Dashboard
+                        Dashboard
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink href={route('contabilidad.reportes')} active={route().current('contabilidad.reportes')}>
+                        Contabilidad y Reportes
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink href={route('reparaciones-contables.index')} active={route().current('reparaciones-contables.*')}>
+                        Reparaciones Contables
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink href={route('asientos.index')} active={route().current('asientos.*')}>
+                        Asientos
                         </ResponsiveNavLink>
                     </div>
 
